@@ -8,6 +8,29 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
+    private function messages(): array
+    {
+        return [
+            'required'     => 'Le champ :attribute est obligatoire.',
+            'string'       => 'Le champ :attribute doit être un texte.',
+            'email'        => 'Le champ :attribute doit être une adresse email valide.',
+            'max'          => 'Le champ :attribute ne doit pas dépasser :max caractères.',
+            'min'          => 'Le champ :attribute doit contenir au moins :min caractères.',
+            'confirmed'    => 'La confirmation du mot de passe ne correspond pas.',
+            'email.unique' => 'Cet email est déjà utilisé.',
+        ];
+    }
+
+    private function attributes(): array
+    {
+        return [
+            'name'     => 'nom',
+            'prenom'   => 'prénom',
+            'email'    => 'email',
+            'password' => 'mot de passe',
+        ];
+    }
+
     public function showRegister()
     {
         return view('auth.register');
@@ -20,7 +43,7 @@ class AuthController extends Controller
             'prenom'   => ['required', 'string', 'max:255'],
             'email'    => ['required', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
+        ], $this->messages(), $this->attributes());
 
         User::create($data);
 
@@ -38,7 +61,7 @@ class AuthController extends Controller
         $credentials = $request->validate([
             'email'    => ['required', 'email'],
             'password' => ['required'],
-        ]);
+        ], $this->messages(), $this->attributes());
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
